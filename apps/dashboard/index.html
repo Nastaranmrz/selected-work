@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-product Dashboard — Prototype</title>
+<link rel="icon" href="../../images/avatar.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:#17181B;display:flex;align-items:center;justify-content:center;gap:48px;padding:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* desktop presentation — same shell as the other live prototypes */
+.panel{direction:ltr;font-family:"Segoe UI",system-ui,sans-serif;color:#EDEDED;width:270px;flex:none;max-height:calc(100vh - 40px);overflow:auto;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.panel a.back{color:#9a9a9a;text-decoration:none;font-size:13px}
+.panel a.back:hover{color:#fff}
+.panel h1{font-size:21px;font-weight:700;margin:12px 0 6px;line-height:1.25}
+.panel p{font-size:12.5px;color:#9a9a9a;line-height:1.55;margin-bottom:6px}
+.panel p b{color:#ddd;font-weight:600}
+.panel h6{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6f6f6f;margin:14px 0 4px 12px}
+.panel nav{display:flex;flex-direction:column;gap:1px}
+.panel nav button{display:block;text-align:left;padding:6px 12px;border-radius:8px;color:#cfcfcf;font-size:13px;line-height:1.4}
+.panel nav button:hover{background:#232428}
+.panel nav button.on{background:#2A2C30;color:#fff;box-shadow:inset 3px 0 0 #3b82f6}
+.theme{display:flex;gap:4px;margin:4px 0 0 12px;padding:3px;border-radius:10px;background:#202125;width:max-content}
+.theme button{padding:5px 14px;border-radius:7px;font-size:12.5px;color:#aaa}
+.theme button.on{background:#3a3c42;color:#fff}
+
+/* a 1440px-wide desktop frame scaled to the space beside the panel (like apps/admin-panel) */
+.device{position:relative;flex:none;border-radius:14px;overflow:hidden;background:#e2e8f0;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px #2a2a2e}
+.device iframe{position:absolute;left:0;top:0;width:1440px;border:0;transform-origin:0 0}
+
+/* phones / tablets: the dashboard is responsive, so it simply fills the screen with its own tablet / mobile layout */
+.menu-fab,.sheet{display:none}
+@media (max-width:900px){
+  body{padding:0;display:block}
+  .panel{display:none}
+  /* the screen bar sits in its own strip above the app, so it never covers the app header */
+  .device{width:100%!important;height:100%!important;border-radius:0;box-shadow:none;background:#17181B!important;padding-top:52px}
+  .device iframe{position:static;display:block;width:100%!important;height:100%!important;transform:none!important}
+  .menu-fab{display:grid;place-items:center;position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:80;height:24px;padding:0 12px;border-radius:12px;background:rgba(0,0,0,.45);color:#fff;font:600 11px "Segoe UI",system-ui,sans-serif}
+  .sheet{display:block;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:.2s}
+  .sheet.open{opacity:1;visibility:visible}
+  .sheet .in{position:absolute;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:#1E1F22;border-radius:20px 20px 0 0;padding:18px 16px 20px;transform:translateY(100%);transition:transform .25s}
+  .sheet.open .in{transform:none}
+  .sheet .panel{display:block;width:auto;max-height:none}
+}
+</style>
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "ww2spg6lgk");
+  </script>
+</head>
+<body>
+
+<aside class="panel" id="panel">
+  <a class="back" href="../../project.html?id=dashboard">← Back to case study</a>
+  <h1>Multi-product Dashboard<br>Interactive prototype</h1>
+  <p>A dashboard template built on a design system with <b>light and dark</b> themes. Search the tables, tick rows, change pages and open the employee list from the sidebar.</p>
+  <p>The layout is responsive: on a phone or tablet it switches to the designed mobile and tablet versions.</p>
+  <div id="screenNav"></div>
+  <h6>Theme</h6>
+  <div class="theme" role="group" aria-label="Theme"><button data-theme="light" class="on">Light</button><button data-theme="dark">Dark</button></div>
+</aside>
+
+<div class="device"><iframe id="app" src="app.html" title="Dashboard prototype"></iframe></div>
+
+<button class="menu-fab" id="fab">Screens ▾</button>
+<div class="sheet" id="sheet"><div class="in"></div></div>
+
+<script>
+const SCREENS = [["Dashboard", [["Dashboard", "dashboard"], ["Employee list", "employees"]]]];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$("#screenNav").innerHTML = SCREENS.map(([g, items]) => `<h6>${g}</h6><nav>${items.map(([t, v]) => `<button data-v="${v}">${t}</button>`).join("")}</nav>`).join("");
+{ const c = $("#panel").cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); $("#sheet .in").appendChild(c); } // copy for the mobile sheet, without duplicate ids
+const app = () => $("#app").contentWindow;
+const mark = v => $$("[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+let theme = "light";
+const setTheme = t => { theme = t; $$(".theme button").forEach(b => b.classList.toggle("on", b.dataset.theme === t)); $(".device").style.background = t === "dark" ? "#0f172a" : "#e2e8f0"; app().postMessage({ dashTheme: t }, "*"); };
+addEventListener("message", e => { if (e.data && e.data.dash) mark(e.data.dash); });
+$("#app").addEventListener("load", () => app().postMessage({ dashTheme: theme }, "*"));
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (b) { app().postMessage({ dashGo: b.dataset.v }, "*"); $("#sheet").classList.remove("open"); }
+  const t = e.target.closest(".theme button"); if (t) setTheme(t.dataset.theme);
+});
+// desktop: k = min(free width / 1440, free height / 900); the frame matches the screen-list height
+const fit = () => {
+  if (innerWidth <= 900) return;
+  const d = $(".device"), f = $("#app");
+  const aw = innerWidth - 40 - 270 - 48, ah = innerHeight - 80;
+  const k = Math.min(aw / 1440, ah / 900);
+  d.style.width = 1440 * k + "px"; d.style.height = 900 * k + "px";
+  f.style.transform = `scale(${k})`; f.style.height = "900px";
+};
+addEventListener("resize", fit); fit();
+$("#fab").onclick = () => $("#sheet").classList.add("open");
+$("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").classList.remove("open"); };
+</script>
+<script src="../screen-pager.js"></script>
+</body>
+</html>

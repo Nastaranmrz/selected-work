@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected Work — UI/UX Design</title>
+<meta name="description" content="Selected UI/UX design work: ERP platforms, dashboards and mobile apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M4 12L12 4M12 4H5.5M12 4V10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="down" viewBox="0 0 16 16"><path d="M8 3v10M8 13l-4-4M8 13l4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header id="top"></header>
+
+<main>
+  <!-- SELECTED WORK (filled from projects.js) -->
+  <section id="work" class="wrap" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 id="work-title" class="reveal">Selected work</h2>
+      <span class="small reveal">2025 — 2026</span>
+    </div>
+    <div class="grid" id="featured"></div>
+  </section>
+</main>
+
+
+
+<script src="projects.js"></script>
+<script src="common.js"></script>
+<script>
+  const P = window.PROJECTS;
+  document.getElementById("featured").innerHTML = P.map(p => {
+    const demo = p.demo || p.live;
+    return `<div class="card-wrap reveal">
+      <a class="card" href="${projectUrl(p.id)}">
+        <div class="cover"><img src="${img(p.id, "card")}" alt="${esc(p.title)} — cover" loading="lazy"></div>
+        <h3>${esc(p.title)}</h3>
+        <p>${md(p.summary)}</p>
+      </a>
+      ${demo ? `<a class="live-pill" href="${esc(demo)}" target="_blank" rel="noopener" aria-label="Open the live prototype of ${esc(p.title)}"><i></i>Live prototype ${ARROW}</a>` : ""}
+    </div>`;
+  }).join("");
+
+
+  initPage();
+</script>
+</body>
+</html>

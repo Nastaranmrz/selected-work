@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پلتفرم جامع مدیریت شهری</title>
+<style>
+@font-face{font-family:Yekan;src:url("../../Font/YekanBakhFaNum-Regular.ttf");font-weight:400}
+@font-face{font-family:Yekan;src:url("../../Font/YekanBakhFaNum-SemiBold.ttf");font-weight:500}
+@font-face{font-family:Yekan;src:url("../../Font/YekanBakhFaNum-Bold.ttf");font-weight:700}
+
+/* design tokens — values from the Figma variables (light / dark modes) */
+:root{
+  --page:#e2e8f0;--base:#ffffff;--border:#cbd5e1;--border-t:#94a3b8;--side-border:#cbd5e1;
+  --heading:#475569;--body:#64748b;--tert:#64748b;--desc:#94a3b8;--placeholder:#94a3b8;--icon:#94a3b8;
+  --primary:#3b82f6;--active-text:#2563eb;--active-fill:#dbeafe;--on-primary:#ffffff;
+  --ext:#eff6ff;--info:#dbeafe;--icon-ext:#075985;--tert-fill:#f8fafc;
+  --ok-bg:#f0fdf4;--ok:#047857;--err-bg:#fef2f2;--err:#dc2626;--dot:#34d399;--chip-text:#64748b;
+  --logo-text:#1e3a8a;--logo-shadow:rgba(37,99,235,.25);--disabled:#e2e8f0;
+  --shadow:0 2px 4px rgba(0,0,0,.02),0 1px 6px -1px rgba(0,0,0,.02),0 1px 2px rgba(31,41,55,.03);
+}
+[data-theme=dark]{
+  --page:#0f172a;--base:#030712;--border:#334155;--border-t:#697e9c;--side-border:#334155;
+  --heading:#cde2ff;--body:#96afd1;--tert:#96afd1;--desc:#697e9c;--placeholder:#697e9c;--icon:#96afd1;
+  --primary:#3b82f6;--active-text:#60a5fa;--active-fill:#1e3a8a;--on-primary:#030712;
+  --ext:#172554;--info:#1e3a8a;--icon-ext:#bae6fd;--tert-fill:#03081f;
+  --ok-bg:#052e16;--ok:#6ee7b7;--err-bg:#450a0a;--err:#f87171;--dot:#059669;--chip-text:#64748b;
+  --logo-text:#dbeafe;--disabled:#0f172a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:Yekan,Tahoma,sans-serif;font-weight:500;background:var(--page);color:var(--heading);-webkit-font-smoothing:antialiased;transition:background .25s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+
+/* icons: the Figma SVGs used as masks so they follow the theme colour */
+.ic{display:inline-block;flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+
+/* ---------- layout ---------- */
+.app{display:flex;min-height:100%}
+.side{position:sticky;top:0;flex:none;width:208px;height:100vh;background:var(--base);border-left:.5px solid var(--side-border);display:flex;flex-direction:column;gap:8px;z-index:30}
+.main{flex:1;min-width:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+
+/* sidebar */
+.logo{display:flex;align-items:center;gap:8px;height:56px;padding:16px 20px 0 0}
+.logo img{width:24px;height:24px}
+.logo b{font-weight:700;font-size:11px;line-height:16px;color:var(--logo-text);text-shadow:0 2px 2px var(--logo-shadow,transparent)}
+.side hr{border:0;border-top:1px solid var(--border);margin:0 0 0 1px}
+.menu{padding:10px 0 10px 10px;display:flex;flex-direction:column}
+.mi{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 8px}
+.mi a{flex:1;display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;color:var(--heading);font-size:12px;line-height:16px;cursor:pointer;text-decoration:none}
+.mi a:hover{background:var(--tert-fill)}
+.mi.on{padding-right:0}
+.mi.on a{background:var(--active-fill);color:var(--active-text);width:186px;flex:none}
+.mi.on::after{content:"";order:-1;width:3px;height:32px;border-radius:10px 0 0 10px;background:var(--primary)}
+.mi .ic{color:var(--icon)}
+.mi.on .ic{color:var(--active-text)}
+
+/* header */
+.top{flex:none;display:flex;align-items:center;gap:8px;min-height:64px;padding:8px 40px;background:var(--base);border-bottom:.5px solid var(--border)}
+.crumbs{flex:1;display:flex;flex-direction:column;gap:8px}
+.crumbs small{font-size:10px;line-height:14px;color:var(--tert)}
+.crumbs h1{font-size:14px;line-height:20px;font-weight:500;color:var(--heading)}
+.tools{display:flex;align-items:center;gap:12px}
+.ib{width:32px;height:32px;display:grid;place-items:center;border-radius:4px;color:var(--icon)}
+.ib:hover{background:var(--tert-fill)}
+.ib .ic{width:20px;height:20px}
+.sep{width:1px;height:24px;background:var(--border)}
+.prof{display:flex;align-items:center;gap:8px}
+.prof img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.prof div{width:90px;display:flex;flex-direction:column;gap:2px}
+.prof b{font-weight:500;font-size:11px;line-height:16px;color:var(--heading)}
+.prof span{font-size:10px;line-height:14px;color:var(--body);direction:ltr;text-align:right}
+.only-m{display:none}
+
+/* content */
+.content{flex:none;padding:24px 40px 40px;display:flex;flex-direction:column;gap:24px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.row.r3{grid-template-columns:minmax(0,760fr) minmax(0,368fr)}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.box,.card{min-width:0}
+
+.box{background:var(--base);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.bh{display:flex;align-items:center;gap:8px;height:48px;padding:8px 16px 8px 0;flex:none}
+.bh.line{border-bottom:.5px solid var(--border)}
+.bh h2{flex:1;font-size:13px;line-height:20px;font-weight:500;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{width:24px;height:24px;display:grid;place-items:center;color:var(--icon);flex:none;order:9}
+.bf{height:32px;display:flex;align-items:center;justify-content:flex-start;flex:none}
+.more{display:flex;align-items:center;gap:8px;height:24px;padding:4px 16px;border-radius:4px;color:var(--primary);font-size:11px;line-height:16px}
+.more .ic{width:14px;height:14px}
+.more:hover{text-decoration:underline}
+
+/* stat card */
+.card{background:var(--base);border-radius:4px;box-shadow:var(--shadow);overflow:hidden;padding-top:16px;display:flex;flex-direction:column;gap:16px}
+.card .in{display:flex;align-items:center;gap:38px;padding:0 16px}
+.card .ttl{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.card .tx{flex:1;display:flex;flex-direction:column;gap:8px;white-space:nowrap}
+.card .tx p{font-weight:400;font-size:14px;line-height:20px;color:var(--body)}
+.card .tx div{display:flex;align-items:center;gap:2px}
+.card .tx b{font-weight:500;font-size:16px;line-height:24px;color:var(--heading)}
+.card .tx span{font-weight:400;font-size:13px;line-height:20px;color:var(--body)}
+.card .ib40{width:40px;height:40px;border-radius:2px;background:var(--info);display:grid;place-items:center;color:var(--icon-ext);flex:none}
+.card .ib40 .ic{width:24px;height:24px}
+.card .meta{width:61px;flex:none;display:flex;flex-direction:column;gap:8px;order:2}
+.chip{display:flex;align-items:center;gap:4px;height:16px;padding:0 8px;border-radius:48px;background:var(--ext);color:var(--chip-text);font-weight:400;font-size:10px;line-height:14px;width:100%}
+.trend{display:flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:48px;font-size:13px;line-height:20px;direction:ltr;justify-content:flex-start;white-space:nowrap}
+.trend .ic{width:12px;height:12px}
+.trend.up{background:var(--ok-bg);color:var(--ok)}
+.trend.down{background:var(--err-bg);color:var(--err)}
+.card .foot{background:var(--ext);padding:4px 0;display:flex}
+
+/* request / notification lists */
+.lst{margin:0 16px;height:172px;border:.5px solid var(--border-t);border-radius:8px;overflow:auto;scrollbar-width:thin}
+.it{display:flex;align-items:center;gap:8px;min-height:64px;padding:16px;border-bottom:.5px solid var(--border)}
+.it .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:16px}
+.it .t b{font-weight:500;color:var(--tert)}
+.it .t span{color:var(--desc)}
+.badge{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:4px;background:var(--ok-bg);color:var(--ok);font-size:10px;line-height:14px;order:3}
+.nic{width:32px;height:32px;border-radius:2px;background:var(--ext);display:grid;place-items:center;color:var(--icon-ext);flex:none}
+
+/* charts */
+.seg{display:flex;gap:8px;order:8}
+.seg button{height:24px;padding:4px 16px;border-radius:48px;background:var(--tert-fill);color:var(--tert);font-size:11px;line-height:16px}
+.seg button:hover{color:var(--heading)}
+.chartwrap{height:206px;padding:16px;display:flex;align-items:center}
+.lc{position:relative;width:100%;height:164px;direction:ltr}
+.lc .yl{position:absolute;left:0;top:0;display:flex;flex-direction:column;gap:2px}
+.lc .yl span,.lc .xl span{width:16px;height:12px;display:grid;place-items:center;font-weight:400;font-size:8px;line-height:12px;color:var(--desc)}
+.lc .xl{position:absolute;left:0;right:0;top:152px;display:flex;justify-content:space-between}
+.lc .grid{position:absolute;left:15.5px;right:26px;top:-.5px;height:152px;background:var(--border);-webkit-mask:url(img/grid.svg) 0 0/100% 100% no-repeat;mask:url(img/grid.svg) 0 0/100% 100% no-repeat}
+.lc .axis{position:absolute;left:15px;right:1px;top:0;height:150px;background:var(--border);-webkit-mask:url(img/axis.svg) 0 0/100% 100% no-repeat;mask:url(img/axis.svg) 0 0/100% 100% no-repeat}
+.lc img{position:absolute;left:16px;right:0;top:10px;width:calc(100% - 16px);height:142px}
+.dist{display:flex;align-items:center;justify-content:space-between;width:100%}
+.donut{position:relative;width:136px;height:136px;display:grid;place-items:center;flex:none;order:2}
+.donut img{position:absolute;inset:0;width:100%;height:100%}
+.donut div{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:16px}
+.donut div span{color:var(--tert)}
+.legend{display:flex;flex-direction:column;gap:16px;width:155px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px}
+.legend i{width:12px;height:12px;border-radius:50%;background:var(--dot)}
+.legend span{flex:1;color:var(--tert)}
+.legend b{font-weight:500;color:var(--heading);width:60px;text-align:left}
+
+/* tables */
+.tbl-tools{display:flex;align-items:center;gap:16px;order:8}
+.btn-o{display:flex;align-items:center;gap:8px;height:32px;padding:4px 16px;border:1px solid var(--border);border-radius:4px;color:var(--tert);font-size:11px;line-height:16px;background:transparent}
+.btn-o:hover{border-color:var(--border-t)}
+.search{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:4px;background:var(--base);color:var(--placeholder)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:12px;line-height:16px;font-weight:400;color:var(--heading)}
+.search input::placeholder{color:var(--placeholder)}
+.search:focus-within{border-color:var(--primary)}
+.tscroll{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:12px;line-height:16px}
+th{height:32px;padding:8px;font-weight:500;font-size:11px;color:var(--tert);text-align:right;white-space:nowrap;background:var(--base)}
+td{height:32px;padding:8px;color:var(--heading);text-align:right;white-space:nowrap}
+tbody tr:nth-child(odd) td{background:var(--tert-fill)}
+td.ops div{display:flex;gap:16px;justify-content:flex-end}
+td.ops button,.rowmenu{color:var(--icon);display:grid;place-items:center}
+td.ops button:hover,.rowmenu:hover{color:var(--primary)}
+.w32{width:32px}
+.chk{width:16px;height:16px;border:1px solid var(--border);border-radius:2px;display:grid;place-items:center;background:var(--base)}
+.chk.on{background:var(--primary);border-color:var(--primary)}
+.chk.on::after{content:"";width:8px;height:4px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:translateY(-1px) rotate(-45deg)}
+.dash-tbl .tscroll{height:142px}
+.dash-tbl th:nth-child(n+2):not(:last-child){width:190px}
+.dash-tbl th:last-child{width:158px}
+.empty td{background:none!important;color:var(--desc);text-align:center;height:64px}
+
+/* employee list page */
+.lbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 40px;background:var(--base)}
+.lbar .r{display:flex;align-items:center;gap:24px;width:479px}
+.lbar .search{width:377px}
+.btn-p{display:flex;align-items:center;justify-content:center;gap:8px;height:32px;width:123px;border-radius:4px;background:var(--primary);color:var(--on-primary);font-size:11px;line-height:16px}
+.btn-p:hover{filter:brightness(1.07)}
+.list-page{display:flex;flex-direction:column;flex:1;min-height:0;background:var(--base)}
+.list-page .tscroll{margin:0 40px;flex:1;min-height:0}
+.list-page table th{position:sticky;top:0;z-index:1}
+.emp th:not(.w32){min-width:150px}
+.pag{display:flex;gap:8px;padding:16px 40px 24px;direction:ltr}
+.pag button{min-width:32px;height:32px;padding:8px;border:.5px solid var(--border);border-radius:2px;background:var(--base);color:var(--tert);font-size:12px;line-height:16px;display:grid;place-items:center}
+.pag button.on{background:var(--ext);border:1px solid var(--primary)}
+.pag button:disabled{border-color:var(--disabled);color:var(--border);cursor:default}
+.pag button:not(:disabled):not(.on):hover{border-color:var(--border-t)}
+
+/* toast for things that are not designed */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;visibility:hidden;z-index:100;padding:10px 16px;border-radius:8px;background:#0f172a;color:#e2e8f0;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:.2s}
+[data-theme=dark] .toast{background:#e2e8f0;color:#0f172a}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* mobile drawer */
+.scrim{position:fixed;inset:0;background:rgba(3,7,18,.45);opacity:0;visibility:hidden;transition:.2s;z-index:25}
+
+/* ---------- tablet & mobile (Figma "tablet" 768 / "Mobile" 402 frames) ---------- */
+@media (max-width:1100px){
+  .side{position:fixed;right:0;top:0;transform:translateX(100%);transition:transform .25s;box-shadow:none}
+  body.drawer .side{transform:none;box-shadow:-12px 0 32px rgba(0,0,0,.2)}
+  body.drawer .scrim{opacity:1;visibility:visible}
+  .top{flex-wrap:wrap;padding:12px 24px 0;gap:0}
+  #burger{order:0}
+  .tools{order:1;margin-right:auto;height:48px}
+  .crumbs{order:2}
+  .only-m{display:grid}
+  .prof div{display:none}
+  .prof img{width:32px;height:32px}
+  .tools{gap:12px}
+  .crumbs{width:100%;flex:none;align-items:flex-end;padding:8px 0 14px;gap:6px;border-top:.5px solid var(--border);margin:0 -24px;width:calc(100% + 48px);padding-left:24px;padding-right:24px}
+  .crumbs small,.crumbs h1{align-self:flex-start}
+  .content{padding:24px 40px}
+  .row,.row.r3{grid-template-columns:minmax(0,1fr)}
+  .row .cards{order:-1}
+  .lbar{padding:16px 24px}
+  .list-page .tscroll{margin:0 24px}
+  .pag{padding:16px 24px 24px}
+}
+@media (max-width:600px){
+  .top{padding:12px 16px 0}
+  .crumbs{margin:0 -16px;width:calc(100% + 32px);padding-left:16px;padding-right:16px}
+  .content{padding:24px}
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .lc .xl span{width:auto;min-width:0;flex:1}
+  .lc .xl span:nth-child(even){visibility:hidden}
+  .card .in{gap:16px}
+  .seg button{padding:4px 10px}
+  .dist{gap:12px}
+  .legend{width:auto;flex:1}
+  .legend b{width:auto}
+  .bh.tbl{flex-wrap:wrap;height:auto;padding:8px 16px 8px 0;row-gap:8px}
+  .bh.tbl .tbl-tools{order:10;width:100%;padding-left:16px}
+  .bh.tbl .search{flex:1}
+  .lbar{flex-direction:column-reverse;align-items:stretch;padding:16px}
+  .lbar .r{width:auto}
+  .lbar .search{width:auto;flex:1}
+  .lbar .btn-p{width:100%}
+  .list-page .tscroll{margin:0 16px}
+  .pag{padding:16px;justify-content:center}
+}
+</style>
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "ww2spg6lgk");
+  </script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><img src="img/logo.png" alt=""><b>پلتفرم جامع مدیریت شهری</b></div>
+    <hr>
+    <nav class="menu" aria-label="منوی اصلی">
+      <div class="mi" data-go="dashboard"><a><i class="ic" style="--i:url(img/home.svg)"></i>داشبورد</a></div>
+      <div class="mi" data-go="employees"><a><i class="ic" style="--i:url(img/users.svg)"></i>مدیریت کارمندان</a></div>
+      <div class="mi na"><a><i class="ic" style="--i:url(img/stack.svg)"></i>گزارش‌های مالی</a></div>
+      <div class="mi na"><a><i class="ic" style="--i:url(img/layers.svg)"></i>مدیریت ‌پروژه‌ها</a></div>
+      <div class="mi na"><a><i class="ic" style="--i:url(img/bell16.svg)"></i>اعلان‌ها</a></div>
+      <div class="mi na"><a><i class="ic" style="--i:url(img/logout.svg)"></i>خروج از حساب</a></div>
+    </nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="top">
+      <button class="ib only-m" id="burger" aria-label="منو"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M8 12h12M4 17h16"/></svg></button>
+      <div class="crumbs"><small id="crumb">داشبورد</small><h1 id="title">داشبورد</h1></div>
+      <div class="tools">
+        <button class="ib only-m na" aria-label="جستجو"><i class="ic" style="--i:url(img/search.svg)"></i></button>
+        <button class="ib na" aria-label="تنظیمات"><i class="ic" style="--i:url(img/cog.svg)"></i></button>
+        <button class="ib na" aria-label="اعلان‌ها"><i class="ic" style="--i:url(img/bell.svg)"></i></button>
+        <span class="sep"></span>
+        <div class="prof"><img src="img/avatar.png" alt=""><div><b>امیرحسین میرزایی</b><span>+989123456789</span></div></div>
+      </div>
+    </header>
+
+    <!-- ===== Dashboard ===== -->
+    <section class="content" id="v-dashboard">
+      <div class="row">
+        <div class="cards" id="cards"></div>
+        <div class="box">
+          <div class="bh"><h2>عنوان</h2><button class="dots na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></div>
+          <div class="lst" id="reqs"></div>
+          <div class="bf"><button class="more na">مشاهده<i class="ic" style="--i:url(img/chev-left.svg)"></i></button></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="box">
+          <div class="bh line"><h2>توزیع نیروی انسانی</h2><button class="dots na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></div>
+          <div class="chartwrap"><div class="dist">
+            <div class="legend" id="legend"></div>
+            <div class="donut"><img src="img/donut.svg" alt=""><div><b>123</b><span>عنوان</span></div></div>
+          </div></div>
+        </div>
+        <div class="box">
+          <div class="bh line"><h2>میزان استخدامی‌ها</h2>
+            <div class="seg"><button class="na">امروز</button><button class="na">هفته</button><button class="na">ماه</button><button class="na">سال</button></div>
+            <button class="dots na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></div>
+          <div class="chartwrap"><div class="lc" id="lc"><div class="grid"></div><div class="axis"></div><img src="img/line-chart.svg" alt="نمودار میزان استخدامی‌ها"></div></div>
+        </div>
+      </div>
+      <div class="row r3">
+        <div class="box dash-tbl">
+          <div class="bh line tbl"><h2>عنوان</h2>
+            <div class="tbl-tools">
+              <label class="search"><i class="ic" style="--i:url(img/search.svg)"></i><input placeholder="جستجو" data-filter="dtb" aria-label="جستجو"></label>
+              <button class="btn-o na"><i class="ic" style="--i:url(img/adjust.svg)"></i>فیلتر</button>
+            </div>
+            <button class="dots na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></div>
+          <div class="tscroll"><table>
+            <thead><tr><th class="w32"><button class="chk" data-all="dtb" aria-label="انتخاب همه"></button></th><th>نام و نام‌خانوادگی</th><th>نقش</th><th>شماره موبایل</th><th>عملیات</th></tr></thead>
+            <tbody id="dtb"></tbody>
+          </table></div>
+          <div class="bf"><button class="more" data-go="employees">مشاهده<i class="ic" style="--i:url(img/chev-left.svg)"></i></button></div>
+        </div>
+        <div class="box">
+          <div class="bh"><h2>اعلان‌ها</h2><button class="dots na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></div>
+          <div class="lst" id="notifs"></div>
+          <div class="bf"><button class="more na">مشاهده<i class="ic" style="--i:url(img/chev-left.svg)"></i></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Employee list ===== -->
+    <section class="list-page" id="v-employees" hidden>
+      <div class="lbar">
+        <div class="r">
+          <label class="search"><i class="ic" style="--i:url(img/search.svg)"></i><input placeholder="جستجو" data-filter="etb" aria-label="جستجو"></label>
+          <button class="btn-o na"><i class="ic" style="--i:url(img/adjust.svg)"></i>فیلتر</button>
+        </div>
+        <button class="btn-p na"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg>افزودن کاربر</button>
+      </div>
+      <div class="tscroll"><table class="emp">
+        <thead><tr><th class="w32"><button class="rowmenu na" aria-label="گزینه‌ها"><i class="ic" style="--i:url(img/ellipsis.svg)"></i></button></th><th class="w32"><button class="chk" data-all="etb" aria-label="انتخاب همه"></button></th><th>نام و نام‌خانوادگی</th><th>نقش</th><th>سطح دسترسی</th><th>شماره موبایل</th><th>قرارداد</th><th>آدرس</th></tr></thead>
+        <tbody id="etb"></tbody>
+      </table></div>
+      <div class="pag" id="pag"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status">در این نسخه در دسترس نیست</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ic = (f, extra = "") => `<i class="ic" style="--i:url(img/${f}.svg)${extra}"></i>`;
+
+// stat cards (order as in the design: user group, sun / globe, sparkles)
+const CARDS = [["user-group", "down"], ["sun", "up"], ["globe", "up"], ["sparkles", "down"]];
+$("#cards").innerHTML = CARDS.map(([i, t]) => `
+  <div class="card"><div class="in">
+    <div class="ttl"><div class="ib40">${ic(i)}</div><div class="tx"><p>عنوان آمار</p><div><b>123</b><span>واحد</span></div></div></div>
+    <div class="meta"><button class="chip na">زمان${ic("chev-down", ";width:16px;height:16px")}</button><div class="trend ${t}">${ic(t === "up" ? "trend-up" : "trend-down")}2.3 %</div></div>
+  </div><div class="foot"><button class="more na">مشاهده${ic("chev-left")}</button></div></div>`).join("");
+
+$("#reqs").innerHTML = Array(3).fill(`<div class="it"><div class="t"><b>عنوان</b><span>علی میرزایی</span></div><button class="badge na">تایید شده${ic("chev-down")}</button></div>`).join("");
+$("#notifs").innerHTML = Array(3).fill(`<div class="it"><span class="nic">${ic("cube")}</span><div class="t"><b>عنوان</b><span>2 ساعت پیش</span></div></div>`).join("");
+$("#legend").innerHTML = Array(4).fill(`<div><i></i><span>عنوان</span><b>123</b></div>`).join("");
+
+// line chart axis labels (y 10…1 as in the file, x 1…30)
+const yl = [10, 9, 8, 7, 6, 5, 1, 4, 3, 2, 1], xl = Array.from({ length: 30 }, (_, k) => k + 1);
+$("#lc").insertAdjacentHTML("afterbegin", `<div class="yl">${yl.map(n => `<span>${n}</span>`).join("")}</div><div class="xl">${xl.map(n => `<span>${n}</span>`).join("")}</div>`);
+
+// tables
+const P = [["نسترن میرزایی", "طراح", "پایه", "09123456789", "رسمی", "کرج", "09226089575"], ["یاسر حسینی", "برنامه‌نویس", "متوسط", "09123456789", "غیر رسمی", "تهران", "09123456789"]];
+const chk = `<button class="chk" aria-label="انتخاب"></button>`;
+$("#dtb").innerHTML = Array.from({ length: 6 }, (_, k) => { const p = P[k % 2]; return `<tr><td class="w32">${chk}</td><td>${p[0]}</td><td>${p[1]}</td><td>${p[6]}</td><td class="ops"><div><button class="na" aria-label="حذف">${ic("trash")}</button><button class="na" aria-label="ویرایش">${ic("pencil")}</button></div></td></tr>`; }).join("");
+const empRows = () => Array.from({ length: 22 }, (_, k) => { const p = P[k % 2]; return `<tr><td class="w32"><button class="rowmenu na" aria-label="گزینه‌ها">${ic("ellipsis")}</button></td><td class="w32">${chk}</td><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td></tr>`; }).join("");
+$("#etb").innerHTML = empRows();
+
+// pagination: ‹ 10 9 … 2 1 ›   (the design shows page 1 active, the "next" arrow disabled)
+let page = 1;
+const pages = [10, 9, "…", 2, 1];
+const renderPag = () => {
+  $("#pag").innerHTML = `<button data-p="next" aria-label="صفحه بعد" ${page === 10 ? "disabled" : ""}>${ic("chev-left")}</button>` +
+    pages.map(n => n === "…" ? `<button class="na" aria-label="صفحات دیگر">...</button>` : `<button data-p="${n}" class="${n === page ? "on" : ""}">${n}</button>`).join("") +
+    `<button data-p="prev" aria-label="صفحه قبل" ${page === 1 ? "disabled" : ""}><span class="ic" style="--i:url(img/chev-left.svg);transform:scaleX(-1)"></span></button>`;
+};
+renderPag();
+$("#pag").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]"); if (!b || b.disabled) return;
+  const v = b.dataset.p, seq = [1, 2, 9, 10];
+  if (v === "next") page = seq[Math.min(seq.indexOf(page) + 1, 3)];
+  else if (v === "prev") page = seq[Math.max(seq.indexOf(page) - 1, 0)];
+  else page = +v;
+  renderPag(); $(".list-page .tscroll").scrollTop = 0;
+});
+
+// live search
+$$("[data-filter]").forEach(inp => inp.addEventListener("input", () => {
+  const tb = document.getElementById(inp.dataset.filter), q = inp.value.trim();
+  tb.querySelector(".empty")?.remove();
+  let n = 0;
+  [...tb.rows].forEach(r => { const hit = !q || r.textContent.includes(q); r.hidden = !hit; n += hit; });
+  if (!n) tb.insertAdjacentHTML("beforeend", `<tr class="empty"><td colspan="8">موردی پیدا نشد</td></tr>`);
+}));
+
+// checkboxes
+document.addEventListener("click", e => {
+  const c = e.target.closest(".chk"); if (!c) return;
+  if (c.dataset.all) { const on = !c.classList.contains("on"); c.classList.toggle("on", on); document.getElementById(c.dataset.all).querySelectorAll(".chk").forEach(x => x.classList.toggle("on", on)); }
+  else c.classList.toggle("on");
+});
+
+// not-designed actions
+let tt;
+const na = () => { const t = $("#toast"); t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800); };
+document.addEventListener("click", e => { if (e.target.closest(".na")) { e.preventDefault(); na(); } });
+
+// routing
+const VIEWS = { dashboard: ["داشبورد", "داشبورد"], employees: ["عنوان", "عنوان صفحه"] };
+function go(v, silent) {
+  if (!VIEWS[v]) v = "dashboard";
+  $("#v-dashboard").hidden = v !== "dashboard"; $("#v-employees").hidden = v !== "employees";
+  $$(".mi[data-go]").forEach(m => m.classList.toggle("on", m.dataset.go === v));
+  [$("#crumb").textContent, $("#title").textContent] = VIEWS[v];
+  document.body.classList.remove("drawer");
+  $(".main").scrollTop = 0;
+  if (!silent) history.replaceState(null, "", "#" + v);
+  parent !== window && parent.postMessage({ dash: v }, "*");
+}
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
+$("#burger").onclick = () => document.body.classList.add("drawer");
+$("#scrim").onclick = () => document.body.classList.remove("drawer");
+
+// theme: ?theme=dark on load, or a message from the presentation page
+const setTheme = t => { document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; };
+setTheme(new URLSearchParams(location.search).get("theme"));
+addEventListener("message", e => {
+  if (!e.data) return;
+  if (e.data.dashGo) go(e.data.dashGo);
+  if (e.data.dashTheme) setTheme(e.data.dashTheme);
+});
+go(location.hash.slice(1), true);
+</script>
+</body>
+</html>
