@@ -86,13 +86,13 @@ section{padding:clamp(56px,8vw,100px) 0}
 @media (max-width:700px){ .services{grid-template-columns:1fr} }
 
 /* Project cards */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px var(--gap)}
-@media (max-width:809px){ .grid{grid-template-columns:repeat(2,1fr)} }
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px var(--gap)}
+@media (max-width:809px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .grid{grid-template-columns:1fr} }
 /* Project card — same as the Framer card: 4:3 image, 6px radius, 10px gap, 20px title, 15px text */
 .card{display:flex;flex-direction:column;gap:10px}
 .cover{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--surface)}
-.cover img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cover img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .card:hover .cover img{transform:scale(1.04)}
 /* Title always one line, description always two lines: every card has the same height */
 .card h3{font-size:20px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
