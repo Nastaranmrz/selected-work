@@ -673,3 +673,8 @@ html,body{overflow-x:clip}
 /* About: short version, the details live in the CV */
 .ax-cv{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:22px}
 .ax-cv span{font-size:14px;color:var(--gray)}
+
+.live-pill{pointer-events:none}
+.live-pill.soon i{background:#F59E0B;animation:none}
+.card.is-soon{cursor:default}
+.card-wrap:hover .live-pill:not(.soon){background:var(--accent);border-color:var(--accent)}

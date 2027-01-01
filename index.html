@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -37,14 +37,18 @@
 <script>
   const P = window.PROJECTS;
   document.getElementById("featured").innerHTML = P.map(p => {
-    const demo = p.demo || p.live;
+    const live = p.demo || p.live;                 // live prototype → the card opens it directly
+    const tag = p.soon ? "div" : "a";
+    const href = p.soon ? "" : ` href="${esc(live || projectUrl(p.id))}"`;
+    const badge = p.soon ? `<span class="live-pill soon"><i></i>Coming soon</span>`
+                : live ? `<span class="live-pill"><i></i>Live prototype ${ARROW}</span>` : "";
     return `<div class="card-wrap reveal">
-      <a class="card" href="${projectUrl(p.id)}">
+      <${tag} class="card${p.soon ? " is-soon" : ""}"${href}>
         <div class="cover"><img src="${img(p.id, "card")}" alt="${esc(p.title)} — cover" loading="lazy"></div>
         <h3>${esc(p.title)}</h3>
         <p>${md(p.summary)}</p>
-      </a>
-      ${demo ? `<a class="live-pill" href="${esc(demo)}" target="_blank" rel="noopener" aria-label="Open the live prototype of ${esc(p.title)}"><i></i>Live prototype ${ARROW}</a>` : ""}
+      </${tag}>
+      ${badge}
     </div>`;
   }).join("");
 
